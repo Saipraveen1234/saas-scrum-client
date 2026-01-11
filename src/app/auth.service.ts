@@ -2,17 +2,23 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, from } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
-import { createClient, SupabaseClient, User, Session } from '@supabase/supabase-js';
 
-// TODO: Replace with your actual Supabase credentials found in .env or environment files
-const SUPABASE_URL = 'https://replace-me.supabase.co'; 
-const SUPABASE_KEY = 'replace-me-anon-key';
+interface User {
+  id?: string;
+  email?: string;
+  name?: string;
+  [key: string]: any;
+}
+
+interface Session {
+  access_token: string;
+  user: User;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private supabase: SupabaseClient;
   
   private currentUserSubject: BehaviorSubject<User | null>;
   public currentUser$: Observable<User | null>;
@@ -24,8 +30,6 @@ export class AuthService {
   public loading$ = this.loadingSubject.asObservable();
 
   constructor(private http: HttpClient) {
-    this.supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-    
     this.currentUserSubject = new BehaviorSubject<User | null>(null);
     this.currentUser$ = this.currentUserSubject.asObservable();
 
@@ -34,12 +38,13 @@ export class AuthService {
 
   private async initialize() {
     this.loadingSubject.next(true);
-    const { data: { session } } = await this.supabase.auth.getSession();
-    this.handleSession(session);
-    
-    this.supabase.auth.onAuthStateChange((_event, session) => {
-      this.handleSession(session);
-    });
+    const token =localStorage.getItem('token');
+    if (token) {
+      // Optimistically set user if we have a token, or fetch profile
+      this.fetchProfile(token);
+    } else {
+      this.loadingSubject.next(false);
+    }
   }
 
   private handleSession(session: Session | null) {
@@ -61,37 +66,51 @@ export class AuthService {
     return this.userProfile$.pipe(map(p => p?.role || 'employee'));
   }
 
-  login(email: string, password: string): Observable<any> {
-    return from(this.supabase.auth.signInWithPassword({ email, password })).pipe(
-      map(({ data, error }) => {
-        if (error) throw error;
-        return data; // Returns { user, session }
-      })
-    );
+  async login(email: string, password: string) {
+    const response = await fetch('http://localhost:3000/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Login failed');
+    
+    // Save token manually!
+    localStorage.setItem('token', data.token);
+    this.currentUserSubject.next(data.user);
+    return data.user;
   }
 
-  signup(item: { email: string; password: string; name?: string }): Observable<any> {
-     // Register with Supabase
-     return from(this.supabase.auth.signUp({ 
-       email: item.email, 
-       password: item.password,
-       options: {
-         data: { name: item.name }
-       }
-     })).pipe(
-       map(({ data, error }) => {
-         if (error) throw error;
-         return data;
-       })
-     );
+  async signup(item: { email: string; password: string; name?: string }) {
+    const response = await fetch('http://localhost:3000/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(item),
+    });
+
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Signup failed');
+      return data;
+    } else {
+      if (!response.ok) {
+         const text = await response.text();
+         throw new Error(`Server returned ${response.status}: ${text.slice(0, 50)}...`); 
+      }
+      return {}; // Fallback for 2xx with no JSON
+    }
   }
 
   logout() {
-    return from(this.supabase.auth.signOut());
+    localStorage.removeItem('token');
+    this.currentUserSubject.next(null);
+    this.userProfileSubject.next(null);
+    return from(Promise.resolve());
   }
 
   getToken(): Promise<string | null> {
-    return this.supabase.auth.getSession().then(({ data }) => data.session?.access_token || null);
+    return Promise.resolve(localStorage.getItem('token'));
   }
 
   fetchProfile(token?: string) {
@@ -102,7 +121,7 @@ export class AuthService {
           this.loadingSubject.next(false);
           return;
       }
-      this.http.get('/api/users/me', {
+      this.http.get('http://localhost:3000/api/users/me', {
         headers: { Authorization: `Bearer ${t}` }
       }).subscribe({
         next: (profile) => {
@@ -122,7 +141,7 @@ export class AuthService {
       return from(this.getToken()).pipe(
         switchMap(token => {
            if (!token) throw new Error('No token');
-           return this.http.get('/api/users/me', {
+           return this.http.get('http://localhost:3000/api/users/me', {
               headers: { Authorization: `Bearer ${token}` }
            });
         }),
@@ -134,7 +153,7 @@ export class AuthService {
       return from(this.getToken()).pipe(
         switchMap(token => {
            if (!token) throw new Error('No token');
-           return this.http.put('/api/users/me', data, {
+           return this.http.put('http://localhost:3000/api/users/me', data, {
               headers: { Authorization: `Bearer ${token}` }
            });
         }),

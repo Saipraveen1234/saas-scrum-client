@@ -26,7 +26,7 @@ export class LoginComponent {
     this.error = '';
   }
 
-  handleLogin() {
+  async handleLogin() {
     if (!this.email || !this.password) {
       this.error = 'Please enter both email and password.';
       return;
@@ -37,27 +37,23 @@ export class LoginComponent {
     this.error = '';
 
     if (this.isSignUp) {
-      this.authService.signup({ email: this.email, password: this.password }).subscribe({
-        next: () => {
-          this.message = 'Registration successful! Please check your email to confirm your account.';
-          this.loading = false;
-        },
-        error: (err) => {
-          this.error = err.error_description || err.message || 'Registration failed';
-          this.loading = false;
-        }
-      });
+      try {
+        await this.authService.signup({ email: this.email, password: this.password });
+        this.message = 'Registration successful! You can now login.';
+        this.loading = false;
+      } catch (err: any) {
+        this.error = err.message || 'Registration failed';
+        this.loading = false;
+      }
     } else {
-      this.authService.login(this.email, this.password).subscribe({
-        next: () => {
-          this.router.navigate(['/']);
-          this.loading = false;
-        },
-        error: (err) => {
-          this.error = err.error_description || err.message || 'Login failed';
-          this.loading = false;
-        }
-      });
+      try {
+        await this.authService.login(this.email, this.password);
+        this.router.navigate(['/']);
+        this.loading = false;
+      } catch (err: any) {
+        this.error = err.message || 'Login failed';
+        this.loading = false;
+      }
     }
   }
 }

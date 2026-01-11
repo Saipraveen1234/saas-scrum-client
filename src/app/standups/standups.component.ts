@@ -71,48 +71,76 @@ import { AuthService } from '../auth.service';
       </div>
 
       <!-- AI Summary Section -->
-      <div class="bg-gradient-to-br from-indigo-50 to-white rounded-xl border border-indigo-100 p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <h3 class="font-semibold text-indigo-900">AI Daily Summary</h3>
-              <p class="text-xs text-indigo-600">Auto-generated insights from team updates</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button 
-              (click)="generateSummary()" 
-              [disabled]="isGeneratingSummary"
-              class="px-3 py-1.5 bg-white border border-indigo-200 text-indigo-700 rounded-lg text-xs font-medium hover:bg-indigo-50 disabled:opacity-50 transition-colors">
-              {{ isGeneratingSummary ? 'Generating...' : 'Regenerate' }}
-            </button>
-            <button 
-              *ngIf="summary"
-              (click)="postToSlack()"
-              class="px-3 py-1.5 bg-[#4A154B] text-white rounded-lg text-xs font-medium hover:bg-[#3b113c] transition-colors flex items-center gap-1">
-              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.52v-6.315zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.521A2.527 2.527 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.52h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/>
-              </svg>
-              Post to Slack
-            </button>
-          </div>
-        </div>
+      <!-- AI Summary Section -->
+      <div class="relative overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-lg shadow-indigo-100/50 transition-all hover:shadow-xl hover:shadow-indigo-100/60 p-0">
+        <!-- Decorative Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-indigo-50/50 via-white to-purple-50/30"></div>
+        <div class="absolute top-0 right-0 p-12 bg-indigo-500/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
         
-        <div *ngIf="summary" class="prose prose-sm text-slate-700 max-w-none whitespace-pre-wrap bg-white/50 p-4 rounded-lg border border-indigo-50">
-          {{ summary }}
-        </div>
-        <div *ngIf="!summary && !isGeneratingSummary" class="text-sm text-slate-500 italic text-center py-4">
-          No summary generated yet. Click regenerate to analyze today's updates.
-        </div>
-        <div *ngIf="isGeneratingSummary" class="space-y-2 p-4">
-          <div class="h-4 bg-indigo-100 rounded w-3/4 animate-pulse"></div>
-          <div class="h-4 bg-indigo-100 rounded w-1/2 animate-pulse"></div>
-          <div class="h-4 bg-indigo-100 rounded w-5/6 animate-pulse"></div>
+        <div class="relative p-6">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+              <div class="relative">
+                <div class="absolute inset-0 bg-indigo-400 blur-lg opacity-20 rounded-full"></div>
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  AI Daily Summary
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-[10px] font-bold text-indigo-600 border border-indigo-100 tracking-wide uppercase">Beta</span>
+                </h3>
+                <p class="text-sm text-slate-500">Auto-generated insights, risks, and progress from today's updates</p>
+              </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <button 
+                (click)="generateSummary()" 
+                [disabled]="isGeneratingSummary"
+                class="group relative px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50 transition-all shadow-sm">
+                <span class="flex items-center gap-2">
+                   <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                   {{ isGeneratingSummary ? 'Analyzing...' : 'Regenerate' }}
+                </span>
+              </button>
+              
+              <button 
+                *ngIf="summary"
+                (click)="postToSlack()"
+                class="px-4 py-2 bg-[#4A154B] text-white rounded-xl text-sm font-medium hover:bg-[#3b113c] transition-all shadow-md shadow-[#4A154B]/20 flex items-center gap-2 hover:-translate-y-0.5 active:translate-y-0">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.52v-6.315zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.521A2.527 2.527 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.52h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/>
+                </svg>
+                Post to Slack
+              </button>
+            </div>
+          </div>
+          
+          <div class="relative min-h-[100px] bg-slate-50/50 rounded-xl border border-slate-100 p-5">
+            <div *ngIf="summary" [innerHTML]="formattedSummary" class="text-slate-700 text-sm"></div>
+            
+            <div *ngIf="!summary && !isGeneratingSummary" class="flex flex-col items-center justify-center py-8 text-center">
+               <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-3">
+                 <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+               </div>
+               <p class="text-slate-500 font-medium text-sm">No summary yet</p>
+               <p class="text-slate-400 text-xs mt-1">Updates will appear here once the team posts their standups</p>
+               <button (click)="generateSummary()" class="mt-4 text-indigo-600 hover:text-indigo-700 text-sm font-medium hover:underline">Generate now</button>
+            </div>
+
+            <div *ngIf="isGeneratingSummary" class="py-8 flex flex-col items-center justify-center space-y-4">
+              <div class="flex gap-1.5">
+                <div class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce"></div>
+                <div class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce delay-75"></div>
+                <div class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce delay-150"></div>
+              </div>
+              <p class="text-indigo-600 text-sm font-medium animate-pulse">Analyzing team inputs...</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -275,5 +303,41 @@ export class StandupsComponent implements OnInit {
       next: () => alert('Posted to Slack!'),
       error: () => alert('Failed to post to Slack')
     });
+  }
+
+  get formattedSummary(): string {
+    if (!this.summary) return '';
+    
+    let html = this.summary
+      // Escape HTML first to prevent XSS (basic)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      // Bold: **text**
+      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-indigo-900 font-bold">$1</strong>')
+      // Italic: *text*
+      .replace(/\*(.*?)\*/g, '<em class="text-slate-600">$1</em>');
+
+    // Handle lists and paragraphs
+    return html.split('\n').map(line => {
+      line = line.trim();
+      if (!line) return '<br>';
+      
+      // Bullet points
+      if (line.startsWith('* ') || line.startsWith('- ')) {
+        const content = line.substring(2);
+        return `<div class="flex items-start gap-2 mb-1 pl-1">
+                  <span class="text-indigo-500 mt-1.5 px-0.5"><div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div></span>
+                  <span class="text-slate-700 leading-relaxed">${content}</span>
+                </div>`;
+      }
+      
+      // Headers (simple check)
+      if (line.startsWith('#')) {
+         return `<h4 class="text-lg font-bold text-indigo-950 mt-4 mb-2">${line.replace(/^#+\s*/, '')}</h4>`;
+      }
+
+      return `<p class="text-slate-700 mb-2 leading-relaxed">${line}</p>`;
+    }).join('');
   }
 }
