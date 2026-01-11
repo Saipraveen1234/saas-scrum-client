@@ -1,0 +1,174 @@
+<div class="space-y-8">
+  <!-- Welcome Section -->
+  <div>
+    <h2 class="text-3xl font-bold text-slate-900">Welcome</h2>
+    <p class="text-slate-500 mt-1">Track your sprint health, risks, team activity, and velocity trends, all in one centralized view.</p>
+  </div>
+
+  <!-- General Summary Section -->
+  <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold text-slate-800">General Summary</h3>
+      <div class="bg-slate-100 px-3 py-1 rounded-lg text-sm font-medium text-slate-600 flex items-center gap-2">
+        <span>Sprint: {{ sprint?.name || 'Current' }}</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+      </div>
+    </div>
+    <p class="text-slate-500 text-sm mb-6 -mt-4">Snapshot of sprint performance</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      
+      <!-- Card 1: Sprint Progress -->
+      <div class="p-4 rounded-xl border border-slate-100 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-sm font-medium text-slate-600">Sprint Progress</span>
+          <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-slate-900">{{ sprint?.progress || 0 }}%</span>
+          <span class="text-xs text-slate-400">completed</span>
+        </div>
+        <div class="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-indigo-600 rounded-full" [style.width.%]="sprint?.progress || 0"></div>
+        </div>
+      </div>
+
+      <!-- Card 2: Velocity -->
+      <div class="p-4 rounded-xl border border-slate-100 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-sm font-medium text-slate-600">Velocity</span>
+          <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-bold text-slate-900">{{ velocityData[velocityData.length - 1]?.points_completed || 0 }} pts</span>
+          <span class="text-xs font-medium" [class.text-emerald-600]="velocityChange >= 0" [class.text-red-600]="velocityChange < 0">
+            {{ velocityChange > 0 ? '↑' : '↓' }} {{ velocityChange }}%
+          </span>
+        </div>
+        <div class="mt-2 text-xs text-slate-400">vs previous sprint</div>
+      </div>
+
+      <!-- Card 3: Team Activity -->
+      <div class="p-4 rounded-xl border border-slate-100 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-sm font-medium text-slate-600">Team Updates</span>
+          <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-slate-900">{{ todayStats.totalUpdates }}</span>
+          <span class="text-xs text-slate-400">/ {{ todayStats.teamMembers }} members</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-500">
+          {{ todayStats.completionRate }}% reporting rate
+        </div>
+      </div>
+
+      <!-- Card 4: Sprint Risk -->
+      <div class="p-4 rounded-xl border border-slate-100 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-sm font-medium text-slate-600">Risk Score</span>
+          <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-bold text-slate-900">{{ risk?.risk_score || 0 }}%</span>
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full" 
+            [class.bg-emerald-100]="(risk?.risk_score || 0) < 30" [class.text-emerald-700]="(risk?.risk_score || 0) < 30"
+            [class.bg-amber-100]="(risk?.risk_score || 0) >= 30 && (risk?.risk_score || 0) < 70" [class.text-amber-700]="(risk?.risk_score || 0) >= 30 && (risk?.risk_score || 0) < 70"
+            [class.bg-red-100]="(risk?.risk_score || 0) >= 70" [class.text-red-700]="(risk?.risk_score || 0) >= 70">
+            {{ risk?.risk_level || 'Low' }}
+          </span>
+        </div>
+        <div class="mt-2 text-xs text-slate-400 truncate">{{ risk?.analysis?.summary || 'No risks detected' }}</div>
+      </div>
+
+      <!-- Card 5: Scope Change -->
+      <div class="p-4 rounded-xl border border-slate-100 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-sm font-medium text-slate-600">Scope Change</span>
+          <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-slate-900">{{ sprint?.scopeChange || 0 }}%</span>
+          <span class="text-xs text-slate-400">added</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-500">Points added mid-sprint</div>
+      </div>
+
+      <!-- Card 6: Burnup (Mini) -->
+      <div class="p-4 rounded-xl border border-slate-100 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-sm font-medium text-slate-600">Burnup Trend</span>
+          <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        </div>
+        <div class="h-12 w-full">
+           <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 100">
+             <path [attr.d]="burnupPath" fill="none" stroke="#6366f1" stroke-width="4" vector-effect="non-scaling-stroke" />
+             <path [attr.d]="burnupPath + ' L 100 100 L 0 100 Z'" fill="#e0e7ff" opacity="0.5" vector-effect="non-scaling-stroke" />
+           </svg>
+        </div>
+        <div class="mt-1 text-xs text-slate-400">Ideal vs Actual</div>
+      </div>
+
+      <!-- Card 7: AI Coach -->
+      <div class="p-4 rounded-xl border border-slate-100 hover:shadow-md transition-shadow col-span-1 md:col-span-2 bg-gradient-to-br from-indigo-50 to-white">
+        <div class="flex justify-between items-start mb-2">
+          <span class="text-sm font-medium text-indigo-700 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            Agile Coach Tip
+          </span>
+        </div>
+        <p class="text-sm text-slate-700 italic mt-1">"{{ aiTip || 'Loading tip...' }}"</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Follow-up Required Section -->
+  <div class="bg-indigo-900 rounded-2xl p-6 text-white shadow-lg">
+    <h3 class="text-xl font-bold mb-1">Follow-up Required</h3>
+    <p class="text-indigo-200 text-sm mb-6">Items requiring immediate attention</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Blockers -->
+      <div class="bg-indigo-950 rounded-xl p-5 border border-indigo-800">
+        <h4 class="font-semibold text-indigo-100 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+          Active Blockers
+        </h4>
+        
+        <div *ngIf="todayStats.blockers > 0; else noBlockers" class="space-y-3">
+          <div class="flex items-center gap-3 p-3 bg-indigo-900 rounded-lg border border-indigo-800">
+            <div class="w-8 h-8 rounded-full bg-red-900/50 flex items-center justify-center text-red-400 font-bold">!</div>
+            <div>
+              <div class="text-sm font-medium text-white">API Connection Timeout</div>
+              <div class="text-xs text-indigo-300">Reported by Liam</div>
+            </div>
+            <button class="ml-auto text-xs bg-indigo-700 hover:bg-indigo-600 px-3 py-1 rounded text-indigo-100 transition-colors">View</button>
+          </div>
+        </div>
+        <ng-template #noBlockers>
+          <div class="text-indigo-400/50 text-sm italic text-center py-4">No active blockers. Great job!</div>
+        </ng-template>
+      </div>
+
+      <!-- Standup Summary -->
+      <div class="bg-indigo-950 rounded-xl p-5 border border-indigo-800">
+        <h4 class="font-semibold text-indigo-100 mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+          Daily Summary
+        </h4>
+        
+        <div *ngIf="summary" class="text-sm text-indigo-100/90 leading-relaxed line-clamp-3">
+          {{ summary }}
+        </div>
+        <div *ngIf="!summary" class="text-indigo-400/50 text-sm italic text-center py-4">
+          No summary generated yet.
+        </div>
+        
+        <button (click)="getAiSummary()" [disabled]="isLoading" class="mt-4 w-full py-2 bg-indigo-700 hover:bg-indigo-600 rounded-lg text-sm font-medium text-white transition-colors disabled:opacity-50">
+          {{ isLoading ? 'Generating...' : 'Regenerate Summary' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

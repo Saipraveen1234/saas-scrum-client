@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Outfit", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Modern Mesh Gradient Colors */
+  --color-primary: #6366f1;
+  --color-secondary: #a855f7;
+  --color-accent: #ec4899;
+  --bg-mesh-1: #fdf4ff;
+  --bg-mesh-2: #e0e7ff;
+  --bg-mesh-3: #fae8ff;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/80 backdrop-blur-md border border-slate-200/60 shadow-sm;
+  }
+  
+  .glass-card {
+    @apply bg-white backdrop-blur-sm border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300;
+  }
+
+  /* Professional subtle gradient for text */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-700;
+  }
+  
+  /* Deep Corporate Background for Login */
+  .bg-corporate-dark {
+    background-color: #0f172a; /* Slate 900 */
+    background-image: 
+      radial-gradient(at 100% 0%, hsla(218, 40%, 25%, 1) 0px, transparent 50%), 
+      radial-gradient(at 0% 100%, hsla(222, 47%, 11%, 1) 0px, transparent 50%);
+  }
+
+  /* Subtle background for main app */
+  .bg-corporate-light {
+    background-color: #f8fafc; /* Slate 50 */
+    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full hover:bg-slate-400 transition-colors;
+}
+
+/* Animations */
+.animate-enter {
+  animation: enter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
