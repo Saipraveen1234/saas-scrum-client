@@ -54,15 +54,7 @@ export class StandupService {
     );
   }
 
-  // 4. Get Backlog (ClickUp)
-  getBacklog(): Observable<any[]> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.get<any[]>(`${this.apiUrl}/backlog`, { headers });
-      })
-    );
-  }
+
 
 
 
@@ -114,52 +106,7 @@ export class StandupService {
     );
   }
 
-  // --- Sprint Metrics ---
 
-  getSprintCurrent(): Observable<any> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.get<any>(`${this.apiUrl}/sprint/current`, { headers });
-      })
-    );
-  }
-
-  getSprintBurnup(): Observable<any[]> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.get<any[]>(`${this.apiUrl}/sprint/burnup`, { headers });
-      })
-    );
-  }
-
-  getSprintRisk(): Observable<any> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.get<any>(`${this.apiUrl}/sprint/risk`, { headers });
-      })
-    );
-  }
-
-  analyzeSprintRisk(): Observable<any> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.post<any>(`${this.apiUrl}/sprint/analyze-risk`, {}, { headers });
-      })
-    );
-  }
-
-  getSprintVelocity(): Observable<any[]> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.get<any[]>(`${this.apiUrl}/sprint/velocity`, { headers });
-      })
-    );
-  }
 
   // 8. Chat with AI
   sendChatMessage(message: string): Observable<{ response: string }> {
@@ -170,55 +117,7 @@ export class StandupService {
       })
     );
   }
-  // 9. Analyze Backlog Item (AI)
-  analyzeBacklogItem(taskId: string, name: string, description: string): Observable<any> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.post<any>(`${this.apiUrl}/backlog/analyze`, { taskId, name, description }, { headers });
-      })
-    );
-  }
 
-  // 10. Get Sprint Planning Data
-  getSprintPlanningData(): Observable<{ backlog: any[], nextSprint: any[] }> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.get<{ backlog: any[], nextSprint: any[] }>(`${this.apiUrl}/sprint/planning`, { headers });
-      })
-    );
-  }
-
-  // 11. Generate Sprint Goal (AI)
-  generateSprintGoal(tasks: any[]): Observable<{ goal: string }> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.post<{ goal: string }>(`${this.apiUrl}/sprint/goal`, { tasks }, { headers });
-      })
-    );
-  }
-
-  // 12. Commit Sprint
-  commitSprint(data: any): Observable<any> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.post<any>(`${this.apiUrl}/sprint/commit`, data, { headers });
-      })
-    );
-  }
-
-  // 13. Analyze Retro (AI)
-  analyzeRetro(items: string[]): Observable<any> {
-    return from(this.authService.getToken()).pipe(
-      switchMap(token => {
-        const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-        return this.http.post<any>(`${this.apiUrl}/reports/retro-analysis`, { items }, { headers });
-      })
-    );
-  }
 
   // 14. Post to Slack
   postToSlack(summary: string): Observable<any> {

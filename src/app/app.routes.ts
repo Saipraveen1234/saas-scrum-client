@@ -3,9 +3,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { PostUpdateComponent } from './post-update/post-update.component';
 import { StandupComponent } from './standup/standup.component';
 import { StandupsComponent } from './standups/standups.component';
-import { BacklogComponent } from './backlog/backlog.component';
-import { SprintPlanningComponent } from './sprint-planning/sprint-planning.component';
-import { ReportsComponent } from './reports/reports.component';
+
 import { LoginComponent } from './login/login.component';
 import { authGuard } from './auth.guard';
 import { TasksComponent } from './tasks/tasks.component';
@@ -16,9 +14,6 @@ export const routes: Routes = [
     { path: 'post', component: PostUpdateComponent, canActivate: [authGuard] },
     { path: 'feed', component: StandupComponent, canActivate: [authGuard] },
     { path: 'standups', component: StandupsComponent, canActivate: [authGuard] },
-    { path: 'backlog', component: BacklogComponent, canActivate: [authGuard] },
-    { path: 'planning', component: SprintPlanningComponent, canActivate: [authGuard] },
-    { path: 'reports', component: ReportsComponent, canActivate: [authGuard] },
     {
         path: 'teams',
         loadComponent: () => import('./team-management/team-management.component').then(m => m.TeamManagementComponent),

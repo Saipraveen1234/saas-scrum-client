@@ -126,6 +126,7 @@ export class AuthService {
       }).subscribe({
         next: (profile) => {
             this.userProfileSubject.next(profile);
+            this.currentUserSubject.next(profile);
             this.loadingSubject.next(false);
         },
         error: (err) => {
